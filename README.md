@@ -51,7 +51,7 @@ python src/evaluate.py
   * `golfcourse -> baseballdiamond`: 3
 
 ## Report
-* [CV-019_Report_Mustafa_Nabeel (PDF)](report/report.pdf)
+* [CV-019 Report Mustafa Nabeel (PDF)](report/report.pdf)
 
 ## References & Acknowledgments
 * **Dataset:** Yang, Y., & Newsam, S., *Bag-Of-Visual-Words and Spatial Extensions for Land-Use Classification*, ACM SIGSPATIAL International Conference on Advances in Geographic Information Systems (UC Merced Land Use Dataset).
