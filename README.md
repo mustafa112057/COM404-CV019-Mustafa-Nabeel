@@ -19,3 +19,39 @@ pip install -r requirements.txt
 python src/prepare_data.py
 python src/train.py
 python src/evaluate.py
+```
+
+## Results
+
+| Feature Mode | Assignment | Vocab Size (k) | Accuracy (%) |
+| :--- | :--- | :---: | :---: |
+| SIFT | Hard | 300 | **75.71%** |
+| SIFT | Soft | 300 | — |
+| Dense SIFT | Hard | 300 | — |
+| Dense SIFT | Soft | 300 | — |
+
+### Confusion Matrices
+
+![Confusion Matrix - SIFT Hard](results/cm_sift_hard.png)
+
+![Confusion Matrix - SIFT Soft](results/cm_sift_soft.png)
+
+### Top Confused Class Pairs (Error Analysis)
+* **SIFT (Hard Assignment):**
+  * `denseresidential -> mediumresidential`: 6
+  * `mobilehomepark -> mediumresidential`: 5
+  * `golfcourse -> baseballdiamond`: 4
+  * `agricultural -> beach`: 3
+  * `freeway -> overpass`: 3
+* **SIFT (Soft Assignment):**
+  * `denseresidential -> mediumresidential`: 5
+  * `baseballdiamond -> golfcourse`: 4
+  * `storagetanks -> intersection`: 4
+  * `tenniscourt -> sparseresidential`: 4
+  * `golfcourse -> baseballdiamond`: 3
+
+## Report
+* [Report (PDF)](report/report.pdf)
+
+## References & Acknowledgments
+* **Dataset:** Yang, Y., & Newsam, S., *Bag-Of-Visual-Words and Spatial Extensions for Land-Use Classification*, ACM SIGSPATIAL International Conference on Advances in Geographic Information Systems (UC Merced Land Use Dataset).
