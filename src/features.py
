@@ -1,0 +1,66 @@
+import cv2
+import numpy as np
+from sklearn.cluster import MiniBatchKMeans
+from scipy.spatial.distance import cdist
+
+def extract_sift_descriptors(image_path, mode="sift", step_size=16, kp_size=16):
+    img = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
+    if img is None:
+        return None
+    sift = cv2.SIFT_create()
+    if mode == "sift":
+        _, descriptors = sift.detectAndCompute(img, None)
+    elif mode == "dense":
+        keypoints = [
+            cv2.KeyPoint(x, y, kp_size)
+            for y in range(step_size, img.shape[0] - step_size, step_size)
+            for x in range(step_size, img.shape[1] - step_size, step_size)
+        ]
+        _, descriptors = sift.compute(img, keypoints)
+    else:
+        raise ValueError("mode must be 'sift' or 'dense'")
+    return descriptors
+
+def build_vocabulary(image_paths, k=300, mode="sift", max_desc_per_img=150, seed=42):
+    all_desc = []
+    rng = np.random.default_rng(seed)
+    for path in image_paths:
+        desc = extract_sift_descriptors(path, mode=mode)
+        if desc is not None and len(desc) > 0:
+            if len(desc) > max_desc_per_img:
+                idx = rng.choice(len(desc), size=max_desc_per_img, replace=False)
+                desc = desc[idx]
+            all_desc.append(desc)
+    all_desc = np.vstack(all_desc).astype(np.float32)
+    kmeans = MiniBatchKMeans(n_clusters=k, random_state=seed, batch_size=2048, n_init=3)
+    kmeans.fit(all_desc)
+    return kmeans.cluster_centers_
+
+def compute_bovw_histogram(descriptors, vocab, assignment="hard", sigma=100.0):
+    k = vocab.shape[0]
+    if descriptors is None or len(descriptors) == 0:
+        return np.zeros(k, dtype=np.float32)
+
+    dists = cdist(descriptors.astype(np.float32), vocab.astype(np.float32), metric="euclidean")
+
+    if assignment == "hard":
+        nearest = np.argmin(dists, axis=1)
+        hist = np.bincount(nearest, minlength=k).astype(np.float32)
+    elif assignment == "soft":
+        weights = np.exp(-(dists ** 2) / (2.0 * (sigma ** 2)))
+        weights_sum = weights.sum(axis=1, keepdims=True) + 1e-12
+        weights = weights / weights_sum
+        hist = weights.sum(axis=0).astype(np.float32)
+    else:
+        raise ValueError("assignment must be 'hard' or 'soft'")
+
+    norm = np.linalg.norm(hist) + 1e-12
+    return hist / norm
+
+def encode_images(image_paths, vocab, mode="sift", assignment="hard", sigma=100.0):
+    features = []
+    for path in image_paths:
+        desc = extract_sift_descriptors(path, mode=mode)
+        hist = compute_bovw_histogram(desc, vocab, assignment=assignment, sigma=sigma)
+        features.append(hist)
+    return np.vstack(features)
