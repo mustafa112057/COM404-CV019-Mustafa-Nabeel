@@ -1,0 +1,33 @@
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+def plot_confusion_matrix(cm, class_names, title, save_path):
+    plt.figure(figsize=(12, 10))
+    sns.heatmap(cm, annot=False, cmap="Blues", xticklabels=class_names, yticklabels=class_names)
+    plt.title(title)
+    plt.xlabel("Predicted Label")
+    plt.ylabel("True Label")
+    plt.xticks(rotation=90, fontsize=8)
+    plt.yticks(rotation=0, fontsize=8)
+    plt.tight_layout()
+    plt.savefig(save_path, dpi=200)
+    plt.close()
+
+def save_top_confused_pairs(cm, class_names, save_path, top_n=5):
+    cm_no_diag = cm.copy()
+    np.fill_diagonal(cm_no_diag, 0)
+
+    pairs = []
+    n = len(class_names)
+    for i in range(n):
+        for j in range(n):
+            if cm_no_diag[i, j] > 0:
+                pairs.append((int(cm_no_diag[i, j]), class_names[i], class_names[j]))
+
+    pairs.sort(reverse=True, key=lambda x: x[0])
+    with open(save_path, "w") as f:
+        f.write(f"Top {top_n} Confused Class Pairs (True -> Predicted : Count)\n")
+        f.write("=" * 55 + "\n")
+        for count, true_cls, pred_cls in pairs[:top_n]:
+            f.write(f"{true_cls} -> {pred_cls} : {count}\n")
