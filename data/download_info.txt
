@@ -1,0 +1,5 @@
+Dataset: UC Merced Land Use Dataset (21 classes, 100 images per class, 256x256 pixels)
+Official URL: http://weegee.vision.ucmerced.edu/datasets/landuse.html
+Instructions:
+1. Download UCMerced_LandUse.zip from the official link above.
+2. Extract it into data/UCMerced_LandUse/Images/ so each class folder is directly inside Images/.
