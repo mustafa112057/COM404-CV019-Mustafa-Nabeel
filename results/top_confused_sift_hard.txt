@@ -1,0 +1,7 @@
+Top 5 Confused Class Pairs (True -> Predicted : Count)
+=======================================================
+denseresidential -> mediumresidential : 6
+mobilehomepark -> mediumresidential : 5
+golfcourse -> baseballdiamond : 4
+agricultural -> beach : 3
+freeway -> overpass : 3

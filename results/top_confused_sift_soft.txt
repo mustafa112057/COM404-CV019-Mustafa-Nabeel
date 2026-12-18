@@ -1,0 +1,7 @@
+Top 5 Confused Class Pairs (True -> Predicted : Count)
+=======================================================
+denseresidential -> mediumresidential : 5
+baseballdiamond -> golfcourse : 4
+storagetanks -> intersection : 4
+tenniscourt -> sparseresidential : 4
+golfcourse -> baseballdiamond : 3
